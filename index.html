@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI Lead Diagnostic — Descubre dónde tu agencia pierde clientes potenciales</title>
+<meta name="description" content="Análisis con IA de las conversaciones de tu agencia inmobiliaria en Madrid: dónde se pierden los leads, qué mejorar y qué automatizar. Beta gratuita.">
+<style>
+/* ============================================================
+   Design tokens — el diseño final se aplica sobreescribiendo
+   estas variables (o sustituyendo este bloque <style> entero).
+   La estructura HTML es semántica y no depende de los estilos.
+   ============================================================ */
+:root {
+  --color-bg: #ffffff;
+  --color-bg-alt: #f5f7fa;
+  --color-text: #1a2233;
+  --color-text-muted: #5a6577;
+  --color-accent: #0f6bff;
+  --color-accent-contrast: #ffffff;
+  --color-border: #e2e7ef;
+  --color-badge-bg: #e8f1ff;
+  --color-badge-text: #0f6bff;
+  --font-body: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  --radius: 10px;
+  --max-width: 960px;
+  --section-pad: 4rem;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body { font-family: var(--font-body); color: var(--color-text); background: var(--color-bg); line-height: 1.6; }
+main { display: block; }
+section { padding: var(--section-pad) 1.25rem; }
+.container { max-width: var(--max-width); margin: 0 auto; }
+h1 { font-size: 2.4rem; line-height: 1.2; }
+h2 { font-size: 1.7rem; margin-bottom: 1.5rem; }
+h3 { font-size: 1.1rem; margin-bottom: .4rem; }
+p { margin-bottom: 1rem; }
+ul { list-style: none; }
+a.button {
+  display: inline-block; background: var(--color-accent); color: var(--color-accent-contrast);
+  padding: .9rem 1.8rem; border-radius: var(--radius); text-decoration: none; font-weight: 600;
+}
+a.button:hover { filter: brightness(1.1); }
+.badge {
+  display: inline-block; background: var(--color-badge-bg); color: var(--color-badge-text);
+  padding: .3rem .9rem; border-radius: 999px; font-size: .85rem; font-weight: 600; margin-bottom: 1.2rem;
+}
+.muted { color: var(--color-text-muted); }
+.alt { background: var(--color-bg-alt); }
+.grid { display: grid; gap: 1.25rem; }
+@media (min-width: 640px) {
+  .grid-2 { grid-template-columns: repeat(2, 1fr); }
+  .grid-3 { grid-template-columns: repeat(3, 1fr); }
+}
+.card {
+  background: var(--color-bg); border: 1px solid var(--color-border);
+  border-radius: var(--radius); padding: 1.5rem;
+}
+.alt .card { background: var(--color-bg); }
+
+/* Hero */
+.hero { text-align: center; padding-top: 5rem; }
+.hero p.lead { font-size: 1.2rem; color: var(--color-text-muted); max-width: 640px; margin: 1.2rem auto 2rem; }
+
+/* Steps */
+.step-number {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 2.2rem; height: 2.2rem; border-radius: 50%;
+  background: var(--color-accent); color: var(--color-accent-contrast);
+  font-weight: 700; margin-bottom: .8rem;
+}
+
+/* Pricing */
+.plan .price { font-size: 1.6rem; font-weight: 700; margin: .5rem 0; }
+.plan .price small { font-size: .85rem; font-weight: 400; color: var(--color-text-muted); }
+.beta-banner {
+  border: 2px solid var(--color-accent); border-radius: var(--radius);
+  padding: 1.25rem 1.5rem; text-align: center; margin-top: 2rem; font-weight: 600;
+}
+
+/* FAQ */
+.faq details { border-bottom: 1px solid var(--color-border); padding: 1rem 0; }
+.faq summary { font-weight: 600; cursor: pointer; }
+.faq details p { margin: .8rem 0 0; color: var(--color-text-muted); }
+
+/* Contact */
+.contact { text-align: center; }
+.contact .button { margin: .5rem; }
+
+footer { padding: 2rem 1.25rem; text-align: center; font-size: .85rem; color: var(--color-text-muted); border-top: 1px solid var(--color-border); }
+</style>
+</head>
+<body>
+
+<main>
+
+<!-- ==================== HERO ==================== -->
+<section class="hero" id="inicio">
+  <div class="container">
+    <span class="badge">Beta gratuita — plazas limitadas para agencias de Madrid</span>
+    <h1>Descubre dónde tu agencia pierde clientes potenciales</h1>
+    <p class="lead">AI Lead Diagnostic analiza las conversaciones reales de tu agencia inmobiliaria — WhatsApp, Idealista, email — y te muestra exactamente dónde se escapan los leads y cómo recuperarlos.</p>
+    <a class="button" href="#contacto">Solicitar diagnóstico gratuito</a>
+  </div>
+</section>
+
+<!-- ==================== PROBLEMA ==================== -->
+<section class="alt" id="problema">
+  <div class="container">
+    <h2>Los leads llegan. Pero, ¿cuántos se convierten?</h2>
+    <div class="grid grid-2">
+      <div class="card">
+        <h3>Respuestas que llegan tarde</h3>
+        <p class="muted">Un comprador que escribe a tres agencias se queda con la primera que contesta. Cada hora de retraso cuesta operaciones.</p>
+      </div>
+      <div class="card">
+        <h3>Leads sin calificar</h3>
+        <p class="muted">Conversaciones enteras sin preguntar presupuesto, zona ni plazos. Sin esos datos, el seguimiento se vuelve imposible.</p>
+      </div>
+      <div class="card">
+        <h3>Seguimiento que no ocurre</h3>
+        <p class="muted">El cliente dice «me lo pienso» y nadie vuelve a escribirle. La mayoría de los leads no se pierden: se abandonan.</p>
+      </div>
+      <div class="card">
+        <h3>Las mismas preguntas, mil veces</h3>
+        <p class="muted">Tu equipo repite respuestas sobre precios, visitas y documentación — tiempo que no dedica a cerrar operaciones.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ==================== CÓMO FUNCIONA ==================== -->
+<section id="como-funciona">
+  <div class="container">
+    <h2>Cómo funciona</h2>
+    <div class="grid grid-3">
+      <div class="card">
+        <span class="step-number">1</span>
+        <h3>Envías tus conversaciones</h3>
+        <p class="muted">20–30 conversaciones anonimizadas con clientes potenciales: WhatsApp, Idealista, email o web. Sin nombres ni teléfonos de tus clientes.</p>
+      </div>
+      <div class="card">
+        <span class="step-number">2</span>
+        <h3>Las analizamos con IA</h3>
+        <p class="muted">Cada diálogo pasa por 13 criterios: tiempo de respuesta, calificación, próximo paso, follow-up, riesgo de pérdida y más.</p>
+      </div>
+      <div class="card">
+        <span class="step-number">3</span>
+        <h3>Recibes un informe accionable</h3>
+        <p class="muted">En pocos días tienes métricas, hallazgos concretos y recomendaciones priorizadas. Nada de consultoría genérica.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ==================== QUÉ ANALIZAMOS ==================== -->
+<section class="alt" id="que-analizamos">
+  <div class="container">
+    <h2>Qué analizamos en cada conversación</h2>
+    <div class="grid grid-3">
+      <div class="card"><h3>Velocidad de respuesta</h3><p class="muted">¿Cuánto tarda tu equipo en contestar al primer mensaje y a los siguientes?</p></div>
+      <div class="card"><h3>Calificación del lead</h3><p class="muted">¿Se pregunta presupuesto, ubicación y plazos? ¿O se responde sin saber a quién?</p></div>
+      <div class="card"><h3>Próximo paso propuesto</h3><p class="muted">¿La conversación termina con una visita agendada o con un «cualquier cosa me dices»?</p></div>
+      <div class="card"><h3>Follow-up</h3><p class="muted">¿Alguien retoma el contacto cuando el cliente deja de responder?</p></div>
+      <div class="card"><h3>Riesgo de pérdida</h3><p class="muted">Cada diálogo se clasifica por riesgo — alto, medio, bajo — con su justificación.</p></div>
+      <div class="card"><h3>Oportunidades de automatización</h3><p class="muted">Qué partes de la atención pueden automatizarse sin perder el trato personal.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- ==================== QUÉ RECIBES ==================== -->
+<section id="que-recibes">
+  <div class="container">
+    <h2>Qué recibes</h2>
+    <div class="grid grid-2">
+      <div class="card">
+        <h3>Resumen ejecutivo con métricas</h3>
+        <p class="muted">Canal principal, % de diálogos sin pregunta de presupuesto, % sin follow-up, número de leads en riesgo alto.</p>
+      </div>
+      <div class="card">
+        <h3>Análisis diálogo a diálogo</h3>
+        <p class="muted">Tabla con cada conversación evaluada: qué pasó, qué faltó y qué riesgo tiene.</p>
+      </div>
+      <div class="card">
+        <h3>Hallazgos concretos</h3>
+        <p class="muted">Los 5 patrones que más leads te están costando, cada uno con datos de tus propias conversaciones.</p>
+      </div>
+      <div class="card">
+        <h3>Recomendaciones priorizadas</h3>
+        <p class="muted">Qué mejorar manualmente desde mañana, qué automatizar, y si necesitas (o no) un asistente de IA o CRM.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ==================== BENEFICIOS ==================== -->
+<section class="alt" id="beneficios">
+  <div class="container">
+    <h2>Qué gana tu agencia</h2>
+    <div class="grid grid-2">
+      <div class="card">
+        <h3>Más operaciones con los leads que ya tienes</h3>
+        <p class="muted">Antes de invertir más en captación, recupera los leads que ya llegan y se pierden por el camino.</p>
+      </div>
+      <div class="card">
+        <h3>Una visión objetiva, basada en datos</h3>
+        <p class="muted">No opiniones: métricas extraídas de tus conversaciones reales.</p>
+      </div>
+      <div class="card">
+        <h3>Decisiones de tecnología con criterio</h3>
+        <p class="muted">Sabrás qué automatizar antes de gastar en un CRM o un asistente de IA que quizá no necesitas.</p>
+      </div>
+      <div class="card">
+        <h3>Cero esfuerzo para tu equipo</h3>
+        <p class="muted">Solo exportar las conversaciones. El análisis completo corre de nuestra cuenta.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ==================== PLANES ==================== -->
+<section id="planes">
+  <div class="container">
+    <h2>Planes</h2>
+    <div class="grid grid-2">
+      <div class="card plan">
+        <h3>Lead Diagnostic Report</h3>
+        <p class="price">49&nbsp;€ <small>pago único</small></p>
+        <p class="muted">Análisis de 20–30 conversaciones + informe con métricas, hallazgos y recomendaciones.</p>
+      </div>
+      <div class="card plan">
+        <h3>Lead Process Map</h3>
+        <p class="price">99&nbsp;€ <small>pago único</small></p>
+        <p class="muted">Todo lo anterior + mapa completo de tu proceso de atención con los puntos exactos de fuga y plan de mejora.</p>
+      </div>
+      <div class="card plan">
+        <h3>AI Assistant Setup</h3>
+        <p class="price">199–299&nbsp;€ <small>pago único</small></p>
+        <p class="muted">Implantación de respuestas automáticas y flujos de seguimiento a medida de tu agencia.</p>
+      </div>
+      <div class="card plan">
+        <h3>Monthly Monitoring</h3>
+        <p class="price">79–149&nbsp;€ <small>/ mes</small></p>
+        <p class="muted">Análisis recurrente de tus conversaciones con informe mensual y seguimiento de la mejora.</p>
+      </div>
+    </div>
+    <div class="beta-banner">
+      Ahora en beta: el diagnóstico inicial es <strong>gratuito</strong> para un grupo limitado de agencias de Madrid.
+      <a class="button" href="#contacto" style="margin-left:1rem">Quiero mi plaza</a>
+    </div>
+  </div>
+</section>
+
+<!-- ==================== CONFIDENCIALIDAD ==================== -->
+<section class="alt" id="confidencialidad">
+  <div class="container">
+    <h2>Confidencialidad ante todo</h2>
+    <div class="grid grid-3">
+      <div class="card">
+        <h3>Solo datos anonimizados</h3>
+        <p class="muted">Trabajamos únicamente con conversaciones sin nombres, teléfonos ni datos personales de tus clientes. Te explicamos cómo anonimizarlas en dos minutos.</p>
+      </div>
+      <div class="card">
+        <h3>Tus datos no salen de tu informe</h3>
+        <p class="muted">No publicamos, compartimos ni reutilizamos tus conversaciones. El análisis es exclusivamente para tu agencia.</p>
+      </div>
+      <div class="card">
+        <h3>Borrado tras la entrega</h3>
+        <p class="muted">Una vez entregado el informe, eliminamos el material analizado si así lo prefieres.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ==================== FAQ ==================== -->
+<section class="faq" id="faq">
+  <div class="container">
+    <h2>Preguntas frecuentes</h2>
+    <details>
+      <summary>¿Es realmente gratis?</summary>
+      <p>Sí. Estamos en fase beta y buscamos un grupo reducido de agencias de Madrid para validar el servicio. El diagnóstico inicial completo es gratuito, sin compromiso de contratar nada después.</p>
+    </details>
+    <details>
+      <summary>¿Qué tengo que enviar exactamente?</summary>
+      <p>Entre 20 y 30 conversaciones con clientes potenciales (WhatsApp, Idealista, email o chat web), anonimizadas: sin nombres, teléfonos ni direcciones de tus clientes. Te pasamos una guía breve para exportarlas y anonimizarlas.</p>
+    </details>
+    <details>
+      <summary>¿Cuánto tarda?</summary>
+      <p>El informe se entrega en pocos días desde que recibimos las conversaciones. Al ser un análisis supervisado — no un volcado automático — preferimos precisión antes que promesas de horas exactas.</p>
+    </details>
+    <details>
+      <summary>¿Qué pasa con mis datos después?</summary>
+      <p>Nada. No se comparten con terceros ni se usan para otros fines, y eliminamos el material tras la entrega del informe si lo prefieres. El informe es tuyo.</p>
+    </details>
+  </div>
+</section>
+
+<!-- ==================== CONTACTO ==================== -->
+<section class="alt contact" id="contacto">
+  <div class="container">
+    <h2>Solicita tu diagnóstico gratuito</h2>
+    <p class="muted">Escríbenos y te contamos el siguiente paso. Sin llamadas comerciales, sin compromiso.</p>
+    <a class="button" href="mailto:irronwill76@gmail.com?subject=Diagn%C3%B3stico%20gratuito%20de%20leads">Escribir por email</a>
+    <!-- WhatsApp CTA: descomentar y poner el número en formato internacional sin "+" (ej. 34600111222)
+    <a class="button" href="https://wa.me/[WHATSAPP]?text=Hola%2C%20me%20interesa%20el%20diagn%C3%B3stico%20gratuito%20de%20leads">Escribir por WhatsApp</a>
+    -->
+  </div>
+</section>
+
+</main>
+
+<footer>
+  <p>AI Lead Diagnostic — Madrid, 2026. Servicio en fase beta.</p>
+</footer>
+
+</body>
+</html>
