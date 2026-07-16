@@ -7,303 +7,504 @@
 <meta name="description" content="Análisis con IA de las conversaciones de tu agencia inmobiliaria en Madrid: dónde se pierden los leads, qué mejorar y qué automatizar. Beta gratuita.">
 <style>
 /* ============================================================
-   Design tokens — el diseño final se aplica sobreescribiendo
-   estas variables (o sustituyendo este bloque <style> entero).
-   La estructura HTML es semántica y no depende de los estilos.
+   Design tokens — estilo editorial tipo "scroll narrativo":
+   texto centrado en columna central, tarjetas de casas flotando
+   en los raíles laterales con parallax, bandas naranjas entre
+   bloques. Ajustar aquí colores/tipografía.
    ============================================================ */
 :root {
-  --color-bg: #ffffff;
-  --color-bg-alt: #f5f7fa;
-  --color-text: #1a2233;
-  --color-text-muted: #5a6577;
-  --color-accent: #0f6bff;
-  --color-accent-contrast: #ffffff;
-  --color-border: #e2e7ef;
-  --color-badge-bg: #e8f1ff;
-  --color-badge-text: #0f6bff;
-  --font-body: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-  --radius: 10px;
-  --max-width: 960px;
-  --section-pad: 4rem;
+  --cream: #FFF7E9;
+  --ink: #111111;
+  --muted: #6f665a;
+  --hairline: rgba(17, 17, 17, 0.12);
+  --orange-deep: #E4581F;
+  --orange-mid: #EE7A2B;
+  --orange-light: #F5A23C;
+  --font-sans: -apple-system, BlinkMacSystemFont, "Helvetica Neue", "Segoe UI", Roboto, Arial, sans-serif;
+  --radius: 6px;
+  --col-center: 680px;
+  --rail-w: clamp(180px, 24vw, 360px);
 }
 
 * { margin: 0; padding: 0; box-sizing: border-box; }
-body { font-family: var(--font-body); color: var(--color-text); background: var(--color-bg); line-height: 1.6; }
-main { display: block; }
-section { padding: var(--section-pad) 1.25rem; }
-.container { max-width: var(--max-width); margin: 0 auto; }
-h1 { font-size: 2.4rem; line-height: 1.2; }
-h2 { font-size: 1.7rem; margin-bottom: 1.5rem; }
-h3 { font-size: 1.1rem; margin-bottom: .4rem; }
-p { margin-bottom: 1rem; }
-ul { list-style: none; }
-a.button {
-  display: inline-block; background: var(--color-accent); color: var(--color-accent-contrast);
-  padding: .9rem 1.8rem; border-radius: var(--radius); text-decoration: none; font-weight: 600;
-}
-a.button:hover { filter: brightness(1.1); }
-.badge {
-  display: inline-block; background: var(--color-badge-bg); color: var(--color-badge-text);
-  padding: .3rem .9rem; border-radius: 999px; font-size: .85rem; font-weight: 600; margin-bottom: 1.2rem;
-}
-.muted { color: var(--color-text-muted); }
-.alt { background: var(--color-bg-alt); }
-.grid { display: grid; gap: 1.25rem; }
-@media (min-width: 640px) {
-  .grid-2 { grid-template-columns: repeat(2, 1fr); }
-  .grid-3 { grid-template-columns: repeat(3, 1fr); }
-}
-.card {
-  background: var(--color-bg); border: 1px solid var(--color-border);
-  border-radius: var(--radius); padding: 1.5rem;
-}
-.alt .card { background: var(--color-bg); }
-
-/* Hero */
-.hero { text-align: center; padding-top: 5rem; }
-.hero p.lead { font-size: 1.2rem; color: var(--color-text-muted); max-width: 640px; margin: 1.2rem auto 2rem; }
-
-/* Steps */
-.step-number {
-  display: inline-flex; align-items: center; justify-content: center;
-  width: 2.2rem; height: 2.2rem; border-radius: 50%;
-  background: var(--color-accent); color: var(--color-accent-contrast);
-  font-weight: 700; margin-bottom: .8rem;
+html { scroll-behavior: smooth; }
+body {
+  font-family: var(--font-sans);
+  background: var(--cream);
+  color: var(--ink);
+  line-height: 1.55;
+  overflow-x: hidden;
 }
 
-/* Pricing */
-.plan .price { font-size: 1.6rem; font-weight: 700; margin: .5rem 0; }
-.plan .price small { font-size: .85rem; font-weight: 400; color: var(--color-text-muted); }
-.beta-banner {
-  border: 2px solid var(--color-accent); border-radius: var(--radius);
-  padding: 1.25rem 1.5rem; text-align: center; margin-top: 2rem; font-weight: 600;
+/* ---------- Raíles laterales con casas (parallax) ---------- */
+.rail {
+  position: fixed; top: 0; bottom: 0; width: var(--rail-w);
+  pointer-events: none; z-index: 0;
+}
+.rail-left  { left: 0;  border-right: 1px solid var(--hairline); }
+.rail-right { right: 0; border-left: 1px solid var(--hairline); }
+.rail .house-card {
+  position: absolute; left: 50%;
+  width: min(78%, 280px);
+  transform: translate(-50%, -120vh);
+  will-change: transform;
+}
+.house-card svg {
+  display: block; width: 100%; height: auto;
+  border-radius: var(--radius);
+  box-shadow: 0 12px 32px rgba(17, 17, 17, 0.10);
+}
+@media (max-width: 900px) {
+  .rail { display: none; }
 }
 
-/* FAQ */
-.faq details { border-bottom: 1px solid var(--color-border); padding: 1rem 0; }
-.faq summary { font-weight: 600; cursor: pointer; }
-.faq details p { margin: .8rem 0 0; color: var(--color-text-muted); }
+/* ---------- Estructura central ---------- */
+main { position: relative; z-index: 1; }
+.center {
+  max-width: var(--col-center);
+  margin: 0 auto;
+  padding: 0 1.25rem;
+  text-align: center;
+}
+section.block { padding: clamp(5rem, 14vh, 9rem) 0; }
 
-/* Contact */
-.contact { text-align: center; }
-.contact .button { margin: .5rem; }
+.kicker {
+  display: block;
+  font-size: .78rem; font-weight: 600;
+  letter-spacing: .18em; text-transform: uppercase;
+  color: var(--muted);
+  margin-bottom: 1.6rem;
+}
+h1, h2 {
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  line-height: 1.12;
+}
+h1 { font-size: clamp(2.4rem, 6vw, 4rem); }
+h2 { font-size: clamp(1.9rem, 4.6vw, 3.1rem); }
+h3 { font-size: 1.05rem; font-weight: 600; letter-spacing: -0.01em; }
+.sub {
+  font-size: clamp(1.05rem, 2vw, 1.25rem);
+  color: var(--muted);
+  max-width: 34em; margin: 1.4rem auto 0;
+}
 
-footer { padding: 2rem 1.25rem; text-align: center; font-size: .85rem; color: var(--color-text-muted); border-top: 1px solid var(--color-border); }
+/* ---------- Botones ---------- */
+.button {
+  display: inline-block;
+  background: var(--ink); color: var(--cream);
+  padding: .85rem 1.7rem; border-radius: var(--radius);
+  font-size: .95rem; font-weight: 600; text-decoration: none;
+  transition: transform .25s ease, box-shadow .25s ease;
+}
+.button:hover { transform: translateY(-2px); box-shadow: 0 8px 22px rgba(17,17,17,.18); }
+.button.on-orange { background: var(--cream); color: var(--ink); }
+
+/* ---------- Bandas naranjas full-bleed ---------- */
+.band {
+  position: relative; z-index: 2;
+  color: var(--cream);
+  padding: clamp(5rem, 16vh, 10rem) 1.25rem;
+  text-align: center;
+  background:
+    radial-gradient(130% 100% at 12% 0%, rgba(255,255,255,.09), transparent 60%),
+    repeating-linear-gradient(112deg,
+      rgba(255,255,255,0) 0px,
+      rgba(255,255,255,0.05) 140px,
+      rgba(255,255,255,0) 280px,
+      rgba(0,0,0,0.035) 420px,
+      rgba(255,255,255,0) 560px),
+    linear-gradient(158deg, var(--orange-deep) 0%, var(--orange-mid) 55%, var(--orange-light) 100%);
+}
+.band .kicker { color: rgba(255,247,233,.75); }
+.band .sub { color: rgba(255,247,233,.85); }
+.band .badge {
+  display: inline-block;
+  border: 1px solid rgba(255,247,233,.5);
+  color: var(--cream);
+  padding: .3rem 1rem; border-radius: 999px;
+  font-size: .82rem; font-weight: 600; letter-spacing: .04em;
+  margin-bottom: 1.6rem;
+}
+.hero { min-height: 88vh; display: flex; align-items: center; justify-content: center; }
+.hero .center { max-width: 780px; }
+.hero .button { margin-top: 2.4rem; }
+
+/* ---------- Statements (frases del problema) ---------- */
+.statement { padding: clamp(3rem, 9vh, 5.5rem) 0; }
+.statement p.big {
+  font-size: clamp(1.5rem, 3.4vw, 2.3rem);
+  font-weight: 600; letter-spacing: -0.015em; line-height: 1.25;
+}
+.statement p.note { color: var(--muted); margin-top: 1rem; font-size: 1.02rem; }
+
+/* ---------- Pasos ---------- */
+.steps { margin-top: 3rem; text-align: left; }
+.step {
+  display: flex; gap: 1.4rem; align-items: flex-start;
+  padding: 1.6rem 0; border-top: 1px solid var(--hairline);
+}
+.step:last-child { border-bottom: 1px solid var(--hairline); }
+.step .n {
+  flex: 0 0 auto;
+  width: 2.4rem; height: 2.4rem; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  background: var(--ink); color: var(--cream); font-weight: 700;
+}
+.step p { color: var(--muted); margin-top: .2rem; }
+
+/* ---------- Listas con hairlines (qué analizamos / recibes) ---------- */
+.linelist { margin-top: 3rem; text-align: left; }
+.linelist .row {
+  display: grid; grid-template-columns: 1fr 1.6fr; gap: 1.2rem;
+  padding: 1.35rem 0; border-top: 1px solid var(--hairline);
+  align-items: baseline;
+}
+.linelist .row:last-child { border-bottom: 1px solid var(--hairline); }
+.linelist .row p { color: var(--muted); font-size: .98rem; }
+@media (max-width: 560px) {
+  .linelist .row { grid-template-columns: 1fr; gap: .3rem; }
+}
+
+/* ---------- Planes ---------- */
+.plans {
+  display: grid; gap: 1.1rem; margin-top: 3rem;
+  grid-template-columns: repeat(2, 1fr);
+  text-align: left;
+}
+@media (max-width: 640px) { .plans { grid-template-columns: 1fr; } }
+.plan {
+  border: 1px solid var(--hairline);
+  border-radius: var(--radius);
+  padding: 1.6rem;
+  background: rgba(255,255,255,.35);
+}
+.plan .price { font-size: 1.7rem; font-weight: 700; letter-spacing: -0.02em; margin: .5rem 0; }
+.plan .price small { font-size: .8rem; font-weight: 500; color: var(--muted); }
+.plan p.desc { color: var(--muted); font-size: .95rem; }
+
+/* ---------- FAQ ---------- */
+.faq { margin-top: 3rem; text-align: left; }
+.faq details { border-top: 1px solid var(--hairline); padding: 1.2rem 0; }
+.faq details:last-child { border-bottom: 1px solid var(--hairline); }
+.faq summary { font-weight: 600; cursor: pointer; list-style: none; position: relative; padding-right: 2rem; }
+.faq summary::after { content: "+"; position: absolute; right: .2rem; top: 0; font-weight: 500; color: var(--muted); }
+.faq details[open] summary::after { content: "–"; }
+.faq details p { margin-top: .8rem; color: var(--muted); }
+
+/* ---------- Footer ---------- */
+footer {
+  position: relative; z-index: 2;
+  background: var(--cream);
+  border-top: 1px solid var(--hairline);
+  padding: 2.2rem 1.25rem; text-align: center;
+  font-size: .85rem; color: var(--muted);
+}
+
+/* ---------- Reveal on scroll ---------- */
+.reveal { opacity: 0; transform: translateY(28px); transition: opacity .8s ease, transform .8s ease; }
+.reveal.in { opacity: 1; transform: none; }
+@media (prefers-reduced-motion: reduce) {
+  .reveal { opacity: 1; transform: none; transition: none; }
+  html { scroll-behavior: auto; }
+}
 </style>
 </head>
 <body>
 
+<!-- Raíles laterales: casas ilustradas flotando con parallax (decorativo) -->
+<div class="rail rail-left" aria-hidden="true">
+  <div class="house-card" data-speed="0.42" data-offset="0.05">
+    <svg viewBox="0 0 280 340" xmlns="http://www.w3.org/2000/svg" role="img">
+      <rect width="280" height="340" fill="#F6E7D3"/>
+      <rect x="40" y="60" width="200" height="280" fill="#C96F4A"/>
+      <rect x="40" y="40" width="200" height="20" fill="#8F4A2E"/>
+      <g fill="#FFF3D6">
+        <rect x="60" y="90" width="34" height="52" rx="2"/><rect x="123" y="90" width="34" height="52" rx="2"/><rect x="186" y="90" width="34" height="52" rx="2"/>
+        <rect x="60" y="170" width="34" height="52" rx="2"/><rect x="123" y="170" width="34" height="52" rx="2"/><rect x="186" y="170" width="34" height="52" rx="2"/>
+        <rect x="60" y="250" width="34" height="52" rx="2"/><rect x="186" y="250" width="34" height="52" rx="2"/>
+      </g>
+      <g stroke="#8F4A2E" stroke-width="3" fill="none">
+        <path d="M56 146h42M119 146h42M182 146h42M56 226h42M119 226h42M182 226h42"/>
+      </g>
+      <rect x="123" y="252" width="34" height="88" fill="#5C3A24"/>
+    </svg>
+  </div>
+  <div class="house-card" data-speed="0.42" data-offset="0.38">
+    <svg viewBox="0 0 280 300" xmlns="http://www.w3.org/2000/svg" role="img">
+      <rect width="280" height="300" fill="#EFE3CC"/>
+      <rect x="30" y="90" width="220" height="210" fill="#E0A458"/>
+      <polygon points="30,90 140,30 250,90" fill="#A65B33"/>
+      <g fill="#4E3A28">
+        <rect x="58" y="120" width="40" height="56" rx="2"/><rect x="182" y="120" width="40" height="56" rx="2"/>
+        <rect x="58" y="205" width="40" height="56" rx="2"/><rect x="182" y="205" width="40" height="56" rx="2"/>
+      </g>
+      <g fill="#FFE9B8">
+        <rect x="62" y="124" width="32" height="22"/><rect x="186" y="124" width="32" height="22"/>
+        <rect x="62" y="209" width="32" height="22"/><rect x="186" y="209" width="32" height="22"/>
+      </g>
+      <rect x="120" y="212" width="40" height="88" fill="#6B4226"/>
+      <circle cx="152" cy="256" r="3" fill="#E0A458"/>
+    </svg>
+  </div>
+  <div class="house-card" data-speed="0.42" data-offset="0.71">
+    <svg viewBox="0 0 280 320" xmlns="http://www.w3.org/2000/svg" role="img">
+      <rect width="280" height="320" fill="#F3E0C8"/>
+      <rect x="50" y="30" width="180" height="290" fill="#B85C38"/>
+      <g fill="#FFF3D6">
+        <rect x="70" y="55" width="30" height="44" rx="14"/><rect x="125" y="55" width="30" height="44" rx="14"/><rect x="180" y="55" width="30" height="44" rx="14"/>
+        <rect x="70" y="130" width="30" height="44" rx="14"/><rect x="125" y="130" width="30" height="44" rx="14"/><rect x="180" y="130" width="30" height="44" rx="14"/>
+        <rect x="70" y="205" width="30" height="44" rx="14"/><rect x="180" y="205" width="30" height="44" rx="14"/>
+      </g>
+      <g stroke="#7A3B22" stroke-width="3" fill="none">
+        <path d="M66 103h38M121 103h38M176 103h38M66 178h38M121 178h38M176 178h38"/>
+      </g>
+      <rect x="122" y="240" width="36" height="80" fill="#5C3A24"/>
+      <rect x="50" y="285" width="180" height="4" fill="#7A3B22"/>
+    </svg>
+  </div>
+</div>
+
+<div class="rail rail-right" aria-hidden="true">
+  <div class="house-card" data-speed="0.30" data-offset="0.20">
+    <svg viewBox="0 0 280 310" xmlns="http://www.w3.org/2000/svg" role="img">
+      <rect width="280" height="310" fill="#F6E7D3"/>
+      <rect x="36" y="70" width="208" height="240" fill="#D98E4A"/>
+      <rect x="36" y="52" width="208" height="18" fill="#9C5B2E"/>
+      <g fill="#3E2E1E">
+        <rect x="58" y="96" width="46" height="60" rx="2"/><rect x="176" y="96" width="46" height="60" rx="2"/>
+        <rect x="58" y="186" width="46" height="60" rx="2"/><rect x="176" y="186" width="46" height="60" rx="2"/>
+      </g>
+      <g fill="#FFE9B8">
+        <rect x="62" y="100" width="38" height="26"/><rect x="180" y="100" width="38" height="26"/>
+        <rect x="62" y="190" width="38" height="26"/><rect x="180" y="190" width="38" height="26"/>
+      </g>
+      <g stroke="#9C5B2E" stroke-width="3" fill="none">
+        <path d="M54 160h54M172 160h54M54 250h54M172 250h54"/>
+      </g>
+      <rect x="118" y="230" width="44" height="80" fill="#6B4226"/>
+    </svg>
+  </div>
+  <div class="house-card" data-speed="0.30" data-offset="0.55">
+    <svg viewBox="0 0 280 330" xmlns="http://www.w3.org/2000/svg" role="img">
+      <rect width="280" height="330" fill="#EFE3CC"/>
+      <rect x="44" y="40" width="192" height="290" fill="#A8543A"/>
+      <g fill="#FFF3D6">
+        <rect x="64" y="66" width="36" height="50" rx="2"/><rect x="122" y="66" width="36" height="50" rx="2"/><rect x="180" y="66" width="36" height="50" rx="2"/>
+        <rect x="64" y="148" width="36" height="50" rx="2"/><rect x="122" y="148" width="36" height="50" rx="2"/><rect x="180" y="148" width="36" height="50" rx="2"/>
+        <rect x="64" y="230" width="36" height="50" rx="2"/><rect x="180" y="230" width="36" height="50" rx="2"/>
+      </g>
+      <g stroke="#6E3322" stroke-width="3" fill="none">
+        <path d="M60 116h44M118 116h44M176 116h44M60 198h44M118 198h44M176 198h44"/>
+      </g>
+      <rect x="122" y="262" width="36" height="68" fill="#54301C"/>
+      <rect x="44" y="318" width="192" height="4" fill="#6E3322"/>
+    </svg>
+  </div>
+  <div class="house-card" data-speed="0.30" data-offset="0.88">
+    <svg viewBox="0 0 280 290" xmlns="http://www.w3.org/2000/svg" role="img">
+      <rect width="280" height="290" fill="#F3E0C8"/>
+      <rect x="30" y="100" width="220" height="190" fill="#CE7B45"/>
+      <polygon points="30,100 140,44 250,100" fill="#8F4A2E"/>
+      <g fill="#FFF3D6">
+        <rect x="54" y="126" width="42" height="54" rx="2"/><rect x="184" y="126" width="42" height="54" rx="2"/>
+        <rect x="54" y="210" width="42" height="54" rx="2"/><rect x="184" y="210" width="42" height="54" rx="2"/>
+      </g>
+      <g stroke="#8F4A2E" stroke-width="3" fill="none">
+        <path d="M50 180h50M180 180h50"/>
+      </g>
+      <rect x="118" y="212" width="44" height="78" fill="#5C3A24"/>
+      <circle cx="153" cy="252" r="3" fill="#F3E0C8"/>
+    </svg>
+  </div>
+</div>
+
 <main>
 
-<!-- ==================== HERO ==================== -->
-<section class="hero" id="inicio">
-  <div class="container">
-    <span class="badge">Beta gratuita — plazas limitadas para agencias de Madrid</span>
-    <h1>Descubre dónde tu agencia pierde clientes potenciales</h1>
-    <p class="lead">AI Lead Diagnostic analiza las conversaciones reales de tu agencia inmobiliaria — WhatsApp, Idealista, email — y te muestra exactamente dónde se escapan los leads y cómo recuperarlos.</p>
-    <a class="button" href="#contacto">Solicitar diagnóstico gratuito</a>
+<!-- ==================== HERO (banda naranja) ==================== -->
+<section class="band hero" id="inicio">
+  <div class="center">
+    <span class="badge reveal">Beta gratuita — plazas limitadas para agencias de Madrid</span>
+    <h1 class="reveal">Descubre dónde tu agencia pierde clientes potenciales</h1>
+    <p class="sub reveal">AI Lead Diagnostic analiza las conversaciones reales de tu agencia inmobiliaria — WhatsApp, Idealista, email — y te muestra exactamente dónde se escapan los leads y cómo recuperarlos.</p>
+    <a class="button on-orange reveal" href="#contacto">Solicitar diagnóstico gratuito</a>
   </div>
 </section>
 
 <!-- ==================== PROBLEMA ==================== -->
-<section class="alt" id="problema">
-  <div class="container">
-    <h2>Los leads llegan. Pero, ¿cuántos se convierten?</h2>
-    <div class="grid grid-2">
-      <div class="card">
-        <h3>Respuestas que llegan tarde</h3>
-        <p class="muted">Un comprador que escribe a tres agencias se queda con la primera que contesta. Cada hora de retraso cuesta operaciones.</p>
-      </div>
-      <div class="card">
-        <h3>Leads sin calificar</h3>
-        <p class="muted">Conversaciones enteras sin preguntar presupuesto, zona ni plazos. Sin esos datos, el seguimiento se vuelve imposible.</p>
-      </div>
-      <div class="card">
-        <h3>Seguimiento que no ocurre</h3>
-        <p class="muted">El cliente dice «me lo pienso» y nadie vuelve a escribirle. La mayoría de los leads no se pierden: se abandonan.</p>
-      </div>
-      <div class="card">
-        <h3>Las mismas preguntas, mil veces</h3>
-        <p class="muted">Tu equipo repite respuestas sobre precios, visitas y documentación — tiempo que no dedica a cerrar operaciones.</p>
-      </div>
-    </div>
+<section class="block" id="problema">
+  <div class="center">
+    <span class="kicker reveal">El problema</span>
+    <h2 class="reveal">Los leads llegan. Pero, ¿cuántos se convierten?</h2>
+  </div>
+  <div class="center statement reveal">
+    <p class="big">Un comprador que escribe a tres agencias se queda con la primera que contesta.</p>
+    <p class="note">Cada hora de retraso en la respuesta cuesta operaciones.</p>
+  </div>
+  <div class="center statement reveal">
+    <p class="big">Conversaciones enteras sin preguntar presupuesto, zona ni plazos.</p>
+    <p class="note">Sin esos datos, el seguimiento se vuelve imposible.</p>
+  </div>
+  <div class="center statement reveal">
+    <p class="big">El cliente dice «me lo pienso» y nadie vuelve a escribirle.</p>
+    <p class="note">La mayoría de los leads no se pierden: se abandonan.</p>
+  </div>
+  <div class="center statement reveal">
+    <p class="big">Tu equipo repite las mismas respuestas mil veces.</p>
+    <p class="note">Precios, visitas, documentación — tiempo que no se dedica a cerrar operaciones.</p>
   </div>
 </section>
 
 <!-- ==================== CÓMO FUNCIONA ==================== -->
-<section id="como-funciona">
-  <div class="container">
-    <h2>Cómo funciona</h2>
-    <div class="grid grid-3">
-      <div class="card">
-        <span class="step-number">1</span>
-        <h3>Envías tus conversaciones</h3>
-        <p class="muted">20–30 conversaciones anonimizadas con clientes potenciales: WhatsApp, Idealista, email o web. Sin nombres ni teléfonos de tus clientes.</p>
+<section class="block" id="como-funciona">
+  <div class="center">
+    <span class="kicker reveal">El proceso</span>
+    <h2 class="reveal">Cómo funciona</h2>
+    <div class="steps">
+      <div class="step reveal">
+        <span class="n">1</span>
+        <div>
+          <h3>Envías tus conversaciones</h3>
+          <p>20–30 conversaciones anonimizadas con clientes potenciales: WhatsApp, Idealista, email o web. Sin nombres ni teléfonos de tus clientes.</p>
+        </div>
       </div>
-      <div class="card">
-        <span class="step-number">2</span>
-        <h3>Las analizamos con IA</h3>
-        <p class="muted">Cada diálogo pasa por 13 criterios: tiempo de respuesta, calificación, próximo paso, follow-up, riesgo de pérdida y más.</p>
+      <div class="step reveal">
+        <span class="n">2</span>
+        <div>
+          <h3>Las analizamos con IA</h3>
+          <p>Cada diálogo pasa por 13 criterios: tiempo de respuesta, calificación, próximo paso, follow-up, riesgo de pérdida y más.</p>
+        </div>
       </div>
-      <div class="card">
-        <span class="step-number">3</span>
-        <h3>Recibes un informe accionable</h3>
-        <p class="muted">En pocos días tienes métricas, hallazgos concretos y recomendaciones priorizadas. Nada de consultoría genérica.</p>
+      <div class="step reveal">
+        <span class="n">3</span>
+        <div>
+          <h3>Recibes un informe accionable</h3>
+          <p>En pocos días tienes métricas, hallazgos concretos y recomendaciones priorizadas. Nada de consultoría genérica.</p>
+        </div>
       </div>
     </div>
   </div>
 </section>
 
 <!-- ==================== QUÉ ANALIZAMOS ==================== -->
-<section class="alt" id="que-analizamos">
-  <div class="container">
-    <h2>Qué analizamos en cada conversación</h2>
-    <div class="grid grid-3">
-      <div class="card"><h3>Velocidad de respuesta</h3><p class="muted">¿Cuánto tarda tu equipo en contestar al primer mensaje y a los siguientes?</p></div>
-      <div class="card"><h3>Calificación del lead</h3><p class="muted">¿Se pregunta presupuesto, ubicación y plazos? ¿O se responde sin saber a quién?</p></div>
-      <div class="card"><h3>Próximo paso propuesto</h3><p class="muted">¿La conversación termina con una visita agendada o con un «cualquier cosa me dices»?</p></div>
-      <div class="card"><h3>Follow-up</h3><p class="muted">¿Alguien retoma el contacto cuando el cliente deja de responder?</p></div>
-      <div class="card"><h3>Riesgo de pérdida</h3><p class="muted">Cada diálogo se clasifica por riesgo — alto, medio, bajo — con su justificación.</p></div>
-      <div class="card"><h3>Oportunidades de automatización</h3><p class="muted">Qué partes de la atención pueden automatizarse sin perder el trato personal.</p></div>
+<section class="block" id="que-analizamos">
+  <div class="center">
+    <span class="kicker reveal">El análisis</span>
+    <h2 class="reveal">Qué analizamos en cada conversación</h2>
+    <div class="linelist">
+      <div class="row reveal"><h3>Velocidad de respuesta</h3><p>¿Cuánto tarda tu equipo en contestar al primer mensaje y a los siguientes?</p></div>
+      <div class="row reveal"><h3>Calificación del lead</h3><p>¿Se pregunta presupuesto, ubicación y plazos? ¿O se responde sin saber a quién?</p></div>
+      <div class="row reveal"><h3>Próximo paso propuesto</h3><p>¿La conversación termina con una visita agendada o con un «cualquier cosa me dices»?</p></div>
+      <div class="row reveal"><h3>Follow-up</h3><p>¿Alguien retoma el contacto cuando el cliente deja de responder?</p></div>
+      <div class="row reveal"><h3>Riesgo de pérdida</h3><p>Cada diálogo se clasifica por riesgo — alto, medio, bajo — con su justificación.</p></div>
+      <div class="row reveal"><h3>Oportunidades de automatización</h3><p>Qué partes de la atención pueden automatizarse sin perder el trato personal.</p></div>
     </div>
   </div>
 </section>
 
-<!-- ==================== QUÉ RECIBES ==================== -->
-<section id="que-recibes">
-  <div class="container">
-    <h2>Qué recibes</h2>
-    <div class="grid grid-2">
-      <div class="card">
-        <h3>Resumen ejecutivo con métricas</h3>
-        <p class="muted">Canal principal, % de diálogos sin pregunta de presupuesto, % sin follow-up, número de leads en riesgo alto.</p>
-      </div>
-      <div class="card">
-        <h3>Análisis diálogo a diálogo</h3>
-        <p class="muted">Tabla con cada conversación evaluada: qué pasó, qué faltó y qué riesgo tiene.</p>
-      </div>
-      <div class="card">
-        <h3>Hallazgos concretos</h3>
-        <p class="muted">Los 5 patrones que más leads te están costando, cada uno con datos de tus propias conversaciones.</p>
-      </div>
-      <div class="card">
-        <h3>Recomendaciones priorizadas</h3>
-        <p class="muted">Qué mejorar manualmente desde mañana, qué automatizar, y si necesitas (o no) un asistente de IA o CRM.</p>
-      </div>
-    </div>
+<!-- ==================== QUÉ RECIBES (banda naranja) ==================== -->
+<section class="band" id="que-recibes">
+  <div class="center">
+    <span class="kicker reveal">El informe</span>
+    <h2 class="reveal">Un informe con datos de tus propias conversaciones</h2>
+    <p class="sub reveal">Resumen ejecutivo con métricas — canal principal, % de diálogos sin pregunta de presupuesto, % sin follow-up, leads en riesgo alto. Análisis diálogo a diálogo. Los 5 patrones que más leads te cuestan. Y recomendaciones priorizadas: qué mejorar manualmente desde mañana, qué automatizar, y si necesitas (o no) un asistente de IA o CRM.</p>
   </div>
 </section>
 
 <!-- ==================== BENEFICIOS ==================== -->
-<section class="alt" id="beneficios">
-  <div class="container">
-    <h2>Qué gana tu agencia</h2>
-    <div class="grid grid-2">
-      <div class="card">
-        <h3>Más operaciones con los leads que ya tienes</h3>
-        <p class="muted">Antes de invertir más en captación, recupera los leads que ya llegan y se pierden por el camino.</p>
-      </div>
-      <div class="card">
-        <h3>Una visión objetiva, basada en datos</h3>
-        <p class="muted">No opiniones: métricas extraídas de tus conversaciones reales.</p>
-      </div>
-      <div class="card">
-        <h3>Decisiones de tecnología con criterio</h3>
-        <p class="muted">Sabrás qué automatizar antes de gastar en un CRM o un asistente de IA que quizá no necesitas.</p>
-      </div>
-      <div class="card">
-        <h3>Cero esfuerzo para tu equipo</h3>
-        <p class="muted">Solo exportar las conversaciones. El análisis completo corre de nuestra cuenta.</p>
-      </div>
+<section class="block" id="beneficios">
+  <div class="center">
+    <span class="kicker reveal">Beneficios</span>
+    <h2 class="reveal">Qué gana tu agencia</h2>
+    <div class="linelist">
+      <div class="row reveal"><h3>Más operaciones con los leads que ya tienes</h3><p>Antes de invertir más en captación, recupera los leads que ya llegan y se pierden por el camino.</p></div>
+      <div class="row reveal"><h3>Una visión objetiva, basada en datos</h3><p>No opiniones: métricas extraídas de tus conversaciones reales.</p></div>
+      <div class="row reveal"><h3>Decisiones de tecnología con criterio</h3><p>Sabrás qué automatizar antes de gastar en un CRM o un asistente de IA que quizá no necesitas.</p></div>
+      <div class="row reveal"><h3>Cero esfuerzo para tu equipo</h3><p>Solo exportar las conversaciones. El análisis completo corre de nuestra cuenta.</p></div>
     </div>
   </div>
 </section>
 
 <!-- ==================== PLANES ==================== -->
-<section id="planes">
-  <div class="container">
-    <h2>Planes</h2>
-    <div class="grid grid-2">
-      <div class="card plan">
+<section class="block" id="planes">
+  <div class="center">
+    <span class="kicker reveal">Planes</span>
+    <h2 class="reveal">Empieza gratis. Sigue solo si te aporta.</h2>
+    <div class="plans">
+      <div class="plan reveal">
         <h3>Lead Diagnostic Report</h3>
         <p class="price">49&nbsp;€ <small>pago único</small></p>
-        <p class="muted">Análisis de 20–30 conversaciones + informe con métricas, hallazgos y recomendaciones.</p>
+        <p class="desc">Análisis de 20–30 conversaciones + informe con métricas, hallazgos y recomendaciones.</p>
       </div>
-      <div class="card plan">
+      <div class="plan reveal">
         <h3>Lead Process Map</h3>
         <p class="price">99&nbsp;€ <small>pago único</small></p>
-        <p class="muted">Todo lo anterior + mapa completo de tu proceso de atención con los puntos exactos de fuga y plan de mejora.</p>
+        <p class="desc">Todo lo anterior + mapa completo de tu proceso de atención con los puntos exactos de fuga y plan de mejora.</p>
       </div>
-      <div class="card plan">
+      <div class="plan reveal">
         <h3>AI Assistant Setup</h3>
         <p class="price">199–299&nbsp;€ <small>pago único</small></p>
-        <p class="muted">Implantación de respuestas automáticas y flujos de seguimiento a medida de tu agencia.</p>
+        <p class="desc">Implantación de respuestas automáticas y flujos de seguimiento a medida de tu agencia.</p>
       </div>
-      <div class="card plan">
+      <div class="plan reveal">
         <h3>Monthly Monitoring</h3>
         <p class="price">79–149&nbsp;€ <small>/ mes</small></p>
-        <p class="muted">Análisis recurrente de tus conversaciones con informe mensual y seguimiento de la mejora.</p>
+        <p class="desc">Análisis recurrente de tus conversaciones con informe mensual y seguimiento de la mejora.</p>
       </div>
     </div>
-    <div class="beta-banner">
-      Ahora en beta: el diagnóstico inicial es <strong>gratuito</strong> para un grupo limitado de agencias de Madrid.
-      <a class="button" href="#contacto" style="margin-left:1rem">Quiero mi plaza</a>
-    </div>
+    <p class="sub reveal" style="margin-top:2.4rem"><strong>Ahora en beta:</strong> el diagnóstico inicial es gratuito para un grupo limitado de agencias de Madrid.</p>
+    <a class="button reveal" href="#contacto" style="margin-top:1.4rem">Quiero mi plaza</a>
   </div>
 </section>
 
 <!-- ==================== CONFIDENCIALIDAD ==================== -->
-<section class="alt" id="confidencialidad">
-  <div class="container">
-    <h2>Confidencialidad ante todo</h2>
-    <div class="grid grid-3">
-      <div class="card">
-        <h3>Solo datos anonimizados</h3>
-        <p class="muted">Trabajamos únicamente con conversaciones sin nombres, teléfonos ni datos personales de tus clientes. Te explicamos cómo anonimizarlas en dos minutos.</p>
-      </div>
-      <div class="card">
-        <h3>Tus datos no salen de tu informe</h3>
-        <p class="muted">No publicamos, compartimos ni reutilizamos tus conversaciones. El análisis es exclusivamente para tu agencia.</p>
-      </div>
-      <div class="card">
-        <h3>Borrado tras la entrega</h3>
-        <p class="muted">Una vez entregado el informe, eliminamos el material analizado si así lo prefieres.</p>
-      </div>
+<section class="block" id="confidencialidad">
+  <div class="center">
+    <span class="kicker reveal">Confidencialidad</span>
+    <h2 class="reveal">Tus conversaciones, protegidas</h2>
+    <div class="linelist">
+      <div class="row reveal"><h3>Solo datos anonimizados</h3><p>Trabajamos únicamente con conversaciones sin nombres, teléfonos ni datos personales de tus clientes. Te explicamos cómo anonimizarlas en dos minutos.</p></div>
+      <div class="row reveal"><h3>Tus datos no salen de tu informe</h3><p>No publicamos, compartimos ni reutilizamos tus conversaciones. El análisis es exclusivamente para tu agencia.</p></div>
+      <div class="row reveal"><h3>Borrado tras la entrega</h3><p>Una vez entregado el informe, eliminamos el material analizado si así lo prefieres.</p></div>
     </div>
   </div>
 </section>
 
 <!-- ==================== FAQ ==================== -->
-<section class="faq" id="faq">
-  <div class="container">
-    <h2>Preguntas frecuentes</h2>
-    <details>
-      <summary>¿Es realmente gratis?</summary>
-      <p>Sí. Estamos en fase beta y buscamos un grupo reducido de agencias de Madrid para validar el servicio. El diagnóstico inicial completo es gratuito, sin compromiso de contratar nada después.</p>
-    </details>
-    <details>
-      <summary>¿Qué tengo que enviar exactamente?</summary>
-      <p>Entre 20 y 30 conversaciones con clientes potenciales (WhatsApp, Idealista, email o chat web), anonimizadas: sin nombres, teléfonos ni direcciones de tus clientes. Te pasamos una guía breve para exportarlas y anonimizarlas.</p>
-    </details>
-    <details>
-      <summary>¿Cuánto tarda?</summary>
-      <p>El informe se entrega en pocos días desde que recibimos las conversaciones. Al ser un análisis supervisado — no un volcado automático — preferimos precisión antes que promesas de horas exactas.</p>
-    </details>
-    <details>
-      <summary>¿Qué pasa con mis datos después?</summary>
-      <p>Nada. No se comparten con terceros ni se usan para otros fines, y eliminamos el material tras la entrega del informe si lo prefieres. El informe es tuyo.</p>
-    </details>
+<section class="block" id="faq">
+  <div class="center">
+    <span class="kicker reveal">FAQ</span>
+    <h2 class="reveal">Preguntas frecuentes</h2>
+    <div class="faq">
+      <details class="reveal">
+        <summary>¿Es realmente gratis?</summary>
+        <p>Sí. Estamos en fase beta y buscamos un grupo reducido de agencias de Madrid para validar el servicio. El diagnóstico inicial completo es gratuito, sin compromiso de contratar nada después.</p>
+      </details>
+      <details class="reveal">
+        <summary>¿Qué tengo que enviar exactamente?</summary>
+        <p>Entre 20 y 30 conversaciones con clientes potenciales (WhatsApp, Idealista, email o chat web), anonimizadas: sin nombres, teléfonos ni direcciones de tus clientes. Te pasamos una guía breve para exportarlas y anonimizarlas.</p>
+      </details>
+      <details class="reveal">
+        <summary>¿Cuánto tarda?</summary>
+        <p>El informe se entrega en pocos días desde que recibimos las conversaciones. Al ser un análisis supervisado — no un volcado automático — preferimos precisión antes que promesas de horas exactas.</p>
+      </details>
+      <details class="reveal">
+        <summary>¿Qué pasa con mis datos después?</summary>
+        <p>Nada. No se comparten con terceros ni se usan para otros fines, y eliminamos el material tras la entrega del informe si lo prefieres. El informe es tuyo.</p>
+      </details>
+    </div>
   </div>
 </section>
 
-<!-- ==================== CONTACTO ==================== -->
-<section class="alt contact" id="contacto">
-  <div class="container">
-    <h2>Solicita tu diagnóstico gratuito</h2>
-    <p class="muted">Escríbenos y te contamos el siguiente paso. Sin llamadas comerciales, sin compromiso.</p>
-    <a class="button" href="mailto:irronwill76@gmail.com?subject=Diagn%C3%B3stico%20gratuito%20de%20leads">Escribir por email</a>
+<!-- ==================== CONTACTO (banda naranja) ==================== -->
+<section class="band" id="contacto">
+  <div class="center">
+    <span class="kicker reveal">Contacto</span>
+    <h2 class="reveal">Solicita tu diagnóstico gratuito</h2>
+    <p class="sub reveal">Escríbenos y te contamos el siguiente paso. Sin llamadas comerciales, sin compromiso.</p>
+    <a class="button on-orange reveal" href="mailto:irronwill76@gmail.com?subject=Diagn%C3%B3stico%20gratuito%20de%20leads" style="margin-top:2rem">Escribir por email</a>
     <!-- WhatsApp CTA: descomentar y poner el número en formato internacional sin "+" (ej. 34600111222)
-    <a class="button" href="https://wa.me/[WHATSAPP]?text=Hola%2C%20me%20interesa%20el%20diagn%C3%B3stico%20gratuito%20de%20leads">Escribir por WhatsApp</a>
+    <a class="button on-orange reveal" href="https://wa.me/[WHATSAPP]?text=Hola%2C%20me%20interesa%20el%20diagn%C3%B3stico%20gratuito%20de%20leads" style="margin-top:2rem">Escribir por WhatsApp</a>
     -->
   </div>
 </section>
@@ -313,6 +514,58 @@ footer { padding: 2rem 1.25rem; text-align: center; font-size: .85rem; color: va
 <footer>
   <p>AI Lead Diagnostic — Madrid, 2026. Servicio en fase beta.</p>
 </footer>
+
+<script>
+/* Parallax de los raíles: las casas "pasan flotando" al hacer scroll.
+   Cada tarjeta cicla por la altura del viewport a su propia velocidad
+   (data-speed) con un desfase inicial (data-offset). Sin librerías. */
+(function () {
+  var reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var cards = Array.prototype.slice.call(document.querySelectorAll(".house-card"));
+
+  function layout() {
+    var vh = window.innerHeight;
+    var y = window.scrollY || window.pageYOffset;
+    cards.forEach(function (card) {
+      var speed = parseFloat(card.dataset.speed) || 0.35;
+      var offset = parseFloat(card.dataset.offset) || 0;
+      var h = card.offsetHeight || 300;
+      var cycle = vh + h + 120;
+      if (reduced) {
+        card.style.transform = "translate(-50%," + (offset * vh) + "px)";
+        return;
+      }
+      // posición dentro del ciclo: baja el documento -> la casa sube
+      var pos = ((offset * cycle - y * speed) % cycle + cycle) % cycle;
+      card.style.transform = "translate(-50%," + (pos - h) + "px)";
+    });
+  }
+
+  var ticking = false;
+  function onScroll() {
+    if (!ticking) {
+      ticking = true;
+      requestAnimationFrame(function () { layout(); ticking = false; });
+    }
+  }
+  window.addEventListener("scroll", onScroll, { passive: true });
+  window.addEventListener("resize", onScroll);
+  layout();
+
+  /* Aparición de bloques al entrar en viewport */
+  var revealed = document.querySelectorAll(".reveal");
+  if ("IntersectionObserver" in window && !reduced) {
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (e) {
+        if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); }
+      });
+    }, { threshold: 0.15 });
+    revealed.forEach(function (el) { io.observe(el); });
+  } else {
+    revealed.forEach(function (el) { el.classList.add("in"); });
+  }
+})();
+</script>
 
 </body>
 </html>
