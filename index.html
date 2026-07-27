@@ -3,8 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>AI Lead Diagnostic — Descubre dónde tu agencia pierde clientes potenciales</title>
+<title>AI Lead Diagnostic: descubre dónde tu agencia pierde clientes potenciales</title>
 <meta name="description" content="Análisis con IA de las conversaciones de tu agencia inmobiliaria en Madrid: dónde se pierden los leads, qué mejorar y qué automatizar. Beta gratuita.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;600&family=Instrument+Sans:wght@500;600;700&display=swap" rel="stylesheet">
 <style>
 /* ============================================================
    Design tokens — estilo editorial tipo "scroll narrativo":
@@ -20,7 +23,9 @@
   --orange-deep: #E4581F;
   --orange-mid: #EE7A2B;
   --orange-light: #F5A23C;
-  --font-sans: -apple-system, BlinkMacSystemFont, "Helvetica Neue", "Segoe UI", Roboto, Arial, sans-serif;
+  --font-sans: -apple-system, BlinkMacSystemFont, "Helvetica Neue", "Segoe UI", Arial, sans-serif;
+  --font-display: "Instrument Sans", var(--font-sans);
+  --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
   --radius: 6px;
   --col-center: 680px;
   --rail-w: clamp(180px, 24vw, 360px);
@@ -70,12 +75,14 @@ section.block { padding: clamp(5rem, 14vh, 9rem) 0; }
 
 .kicker {
   display: block;
-  font-size: .78rem; font-weight: 600;
-  letter-spacing: .18em; text-transform: uppercase;
+  font-family: var(--font-mono);
+  font-size: .72rem; font-weight: 500;
+  letter-spacing: .14em; text-transform: uppercase;
   color: var(--muted);
   margin-bottom: 1.6rem;
 }
 h1, h2 {
+  font-family: var(--font-display);
   font-weight: 600;
   letter-spacing: -0.02em;
   line-height: 1.12;
@@ -94,6 +101,7 @@ h3 { font-size: 1.05rem; font-weight: 600; letter-spacing: -0.01em; }
   display: inline-block;
   background: var(--ink); color: var(--cream);
   padding: .85rem 1.7rem; border-radius: var(--radius);
+  font-family: var(--font-display);
   font-size: .95rem; font-weight: 600; text-decoration: none;
   transition: transform .25s ease, box-shadow .25s ease;
 }
@@ -138,6 +146,52 @@ h3 { font-size: 1.05rem; font-weight: 600; letter-spacing: -0.01em; }
 }
 .statement p.note { color: var(--muted); margin-top: 1rem; font-size: 1.02rem; }
 
+/* ---------- Viñeta de conversación (elemento de firma) ----------
+   El artefacto más característico de este producto no es la casa,
+   es el chat: la materia prima real que la IA analiza. Se muestra
+   una conversación real recreada enfriándose, para probar en la
+   propia página el hallazgo que el diagnóstico detecta. */
+.chat-vignette {
+  max-width: 380px; margin: 2.4rem auto 0; text-align: left;
+}
+.chat-bubble {
+  max-width: 80%; padding: .6rem .85rem; border-radius: 14px;
+  margin-bottom: .5rem; font-size: .9rem; line-height: 1.4;
+}
+.chat-bubble p { margin: 0; }
+.chat-bubble.client {
+  background: #fff; border: 1px solid var(--hairline);
+  border-bottom-left-radius: 4px; margin-right: auto;
+}
+.chat-bubble.agency {
+  background: var(--ink); color: var(--cream);
+  border-bottom-right-radius: 4px; margin-left: auto;
+}
+.chat-bubble.faded { opacity: .5; }
+.chat-time {
+  display: block; margin-top: .3rem;
+  font-family: var(--font-mono); font-size: .66rem; letter-spacing: .02em;
+}
+.chat-bubble.client .chat-time { color: var(--muted); }
+.chat-bubble.agency .chat-time { color: rgba(255,247,233,.7); }
+.chat-gap {
+  display: flex; align-items: center; gap: .6rem;
+  margin: .8rem 0; color: var(--orange-deep);
+  font-family: var(--font-mono); font-size: .7rem;
+  letter-spacing: .04em; text-transform: uppercase;
+}
+.chat-gap::before, .chat-gap::after {
+  content: ""; flex: 1; height: 1px; opacity: .45;
+  background: repeating-linear-gradient(90deg, var(--orange-deep) 0 4px, transparent 4px 8px);
+}
+.chat-verdict {
+  display: inline-block; margin-top: 1rem;
+  font-family: var(--font-mono); font-size: .7rem;
+  letter-spacing: .05em; text-transform: uppercase;
+  color: var(--orange-deep); border: 1px solid var(--orange-deep);
+  border-radius: 999px; padding: .25rem .75rem;
+}
+
 /* ---------- Pasos ---------- */
 .steps { margin-top: 3rem; text-align: left; }
 .step {
@@ -149,7 +203,8 @@ h3 { font-size: 1.05rem; font-weight: 600; letter-spacing: -0.01em; }
   flex: 0 0 auto;
   width: 2.4rem; height: 2.4rem; border-radius: 50%;
   display: flex; align-items: center; justify-content: center;
-  background: var(--ink); color: var(--cream); font-weight: 700;
+  background: var(--ink); color: var(--cream);
+  font-family: var(--font-mono); font-weight: 600;
 }
 .step p { color: var(--muted); margin-top: .2rem; }
 
@@ -179,8 +234,8 @@ h3 { font-size: 1.05rem; font-weight: 600; letter-spacing: -0.01em; }
   padding: 1.6rem;
   background: rgba(255,255,255,.35);
 }
-.plan .price { font-size: 1.7rem; font-weight: 700; letter-spacing: -0.02em; margin: .5rem 0; }
-.plan .price small { font-size: .8rem; font-weight: 500; color: var(--muted); }
+.plan .price { font-family: var(--font-mono); font-size: 1.5rem; font-weight: 600; letter-spacing: -0.01em; margin: .5rem 0; }
+.plan .price small { font-family: var(--font-sans); font-size: .8rem; font-weight: 500; color: var(--muted); }
 .plan p.desc { color: var(--muted); font-size: .95rem; }
 
 /* ---------- FAQ ---------- */
@@ -243,9 +298,9 @@ footer {
 <!-- ==================== HERO (banda naranja) ==================== -->
 <section class="band hero" id="inicio">
   <div class="center">
-    <span class="badge reveal">Beta gratuita — plazas limitadas para agencias de Madrid</span>
+    <span class="badge reveal">Beta gratuita para un grupo limitado de agencias de Madrid</span>
     <h1 class="reveal">Descubre dónde tu agencia pierde clientes potenciales</h1>
-    <p class="sub reveal">AI Lead Diagnostic analiza las conversaciones reales de tu agencia inmobiliaria — WhatsApp, Idealista, email — y te muestra exactamente dónde se escapan los leads y cómo recuperarlos.</p>
+    <p class="sub reveal">AI Lead Diagnostic analiza las conversaciones reales de tu agencia inmobiliaria (WhatsApp, Idealista, email) y te muestra exactamente dónde se escapan los leads y cómo recuperarlos.</p>
     <a class="button on-orange reveal" href="#contacto">Solicitar diagnóstico gratuito</a>
   </div>
 </section>
@@ -259,6 +314,22 @@ footer {
   <div class="center statement reveal">
     <p class="big">Un comprador que escribe a tres agencias se queda con la primera que contesta.</p>
     <p class="note">Cada hora de retraso en la respuesta cuesta operaciones.</p>
+    <div class="chat-vignette" aria-hidden="true">
+      <div class="chat-bubble client">
+        <p>Hola, ¿sigue disponible el piso de la Calle Ibiza?</p>
+        <span class="chat-time">11:04</span>
+      </div>
+      <div class="chat-gap"><span>4 horas después</span></div>
+      <div class="chat-bubble agency">
+        <p>¡Hola! Sí, ¿cuándo te viene bien verlo?</p>
+        <span class="chat-time">15:22</span>
+      </div>
+      <div class="chat-bubble client faded">
+        <p>Ya alquilé otro, gracias de todas formas</p>
+        <span class="chat-time">15:47</span>
+      </div>
+      <span class="chat-verdict">Lead perdido · respuesta a las 4h</span>
+    </div>
   </div>
   <div class="center statement reveal">
     <p class="big">Conversaciones enteras sin preguntar presupuesto, zona ni plazos.</p>
@@ -270,7 +341,7 @@ footer {
   </div>
   <div class="center statement reveal">
     <p class="big">Tu equipo repite las mismas respuestas mil veces.</p>
-    <p class="note">Precios, visitas, documentación — tiempo que no se dedica a cerrar operaciones.</p>
+    <p class="note">Precios, visitas, documentación: tiempo que no se dedica a cerrar operaciones.</p>
   </div>
 </section>
 
@@ -315,7 +386,7 @@ footer {
       <div class="row reveal"><h3>Calificación del lead</h3><p>¿Se pregunta presupuesto, ubicación y plazos? ¿O se responde sin saber a quién?</p></div>
       <div class="row reveal"><h3>Próximo paso propuesto</h3><p>¿La conversación termina con una visita agendada o con un «cualquier cosa me dices»?</p></div>
       <div class="row reveal"><h3>Follow-up</h3><p>¿Alguien retoma el contacto cuando el cliente deja de responder?</p></div>
-      <div class="row reveal"><h3>Riesgo de pérdida</h3><p>Cada diálogo se clasifica por riesgo — alto, medio, bajo — con su justificación.</p></div>
+      <div class="row reveal"><h3>Riesgo de pérdida</h3><p>Cada diálogo se clasifica por riesgo (alto, medio, bajo), con su justificación.</p></div>
       <div class="row reveal"><h3>Oportunidades de automatización</h3><p>Qué partes de la atención pueden automatizarse sin perder el trato personal.</p></div>
     </div>
   </div>
@@ -326,7 +397,7 @@ footer {
   <div class="center">
     <span class="kicker reveal">El informe</span>
     <h2 class="reveal">Un informe con datos de tus propias conversaciones</h2>
-    <p class="sub reveal">Resumen ejecutivo con métricas — canal principal, % de diálogos sin pregunta de presupuesto, % sin follow-up, leads en riesgo alto. Análisis diálogo a diálogo. Los 5 patrones que más leads te cuestan. Y recomendaciones priorizadas: qué mejorar manualmente desde mañana, qué automatizar, y si necesitas (o no) un asistente de IA o CRM.</p>
+    <p class="sub reveal">Resumen ejecutivo con métricas: canal principal, % de diálogos sin pregunta de presupuesto, % sin follow-up, leads en riesgo alto. Análisis diálogo a diálogo. Los 5 patrones que más leads te cuestan. Y recomendaciones priorizadas: qué mejorar manualmente desde mañana, qué automatizar, y si necesitas (o no) un asistente de IA o CRM.</p>
   </div>
 </section>
 
@@ -405,7 +476,7 @@ footer {
       </details>
       <details class="reveal">
         <summary>¿Cuánto tarda?</summary>
-        <p>El informe se entrega en pocos días desde que recibimos las conversaciones. Al ser un análisis supervisado — no un volcado automático — preferimos precisión antes que promesas de horas exactas.</p>
+        <p>El informe se entrega en pocos días desde que recibimos las conversaciones. Al ser un análisis supervisado (no un volcado automático), preferimos precisión antes que promesas de horas exactas.</p>
       </details>
       <details class="reveal">
         <summary>¿Qué pasa con mis datos después?</summary>
@@ -431,7 +502,7 @@ footer {
 </main>
 
 <footer>
-  <p>AI Lead Diagnostic — Madrid, 2026. Servicio en fase beta.</p>
+  <p>AI Lead Diagnostic · Madrid, 2026. Servicio en fase beta.</p>
 </footer>
 
 <script>
